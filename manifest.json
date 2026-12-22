@@ -1,0 +1,25 @@
+{
+  "name": "대기환경센터 장비교정·고정자산 알람",
+  "short_name": "장비·자산알람",
+  "description": "자산정렬 325대 교정·적합성·중간점검 알람 및 고정자산 365대 3~4인 암호화 관리 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
