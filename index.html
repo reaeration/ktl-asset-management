@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>장비·자산알람 (설치형 PWA)</title>
+  <title>대기환경센터 자산관리 어플리케이션</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="장비·자산알람" />
+  <meta name="apple-mobile-web-app-title" content="QMS 자산관리" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
@@ -39,69 +39,41 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-20 md:pb-8">
+<body class="min-h-screen pb-8">
 
-  <!-- 상단 헤더 (3~4인 접속자 전환 + 암호화 동기화 상태 + 통합 엑셀 다운로드) -->
+  <!-- 상단 헤더 (QMS 타이틀 + 암호화 동기화 상태 + 상단 통합 탭 네비게이션) -->
   <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center font-bold text-sm shadow">
-          ERP+
+        <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center font-extrabold text-xs tracking-tight shadow">
+          QMS
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">대기환경센터 장비교정·고정자산 알람</h1>
-          <p class="text-[11px] text-slate-300 leading-tight">자산정렬 325대 · 고정자산 365대 · 3~4인 AES-256 암호화 동기화</p>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">대기환경센터 자산관리 어플리케이션</h1>
+          <p class="text-[11px] text-teal-200/90 leading-tight mt-0.5">QMS : 325대, 고정자산 : 365대 → 품질인덱스 충족 목표</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- 현재 접속 담당자 선택 (3~4인 이상 지원) -->
-        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs">
-          <span class="text-slate-400 mr-1.5">접속자:</span>
-          <select id="currentUserSelect" class="bg-transparent text-teal-300 font-semibold focus:outline-none cursor-pointer">
-            <option value="이승원" class="text-slate-900">이승원</option>
-            <option value="김철모" class="text-slate-900">김철모</option>
-            <option value="유명한" class="text-slate-900">유명한</option>
-            <option value="박정훈" class="text-slate-900">박정훈</option>
-          </select>
-          <button id="btnAddOperator" type="button" class="ml-1.5 text-[11px] px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200" title="접속 인원 추가">+인원</button>
-        </div>
-
-        <button id="btnQuickSyncJump" type="button" class="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 font-medium transition">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnQuickSyncJump" type="button" class="flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 font-medium transition">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
           <span id="syncStatusText">E2EE 로컬저장</span>
         </button>
 
-        <button id="btnExportExcel" type="button" class="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition">
+        <button id="btnExportExcel" type="button" class="flex items-center gap-1 text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition">
           <span>엑셀(.xlsx) 내보내기</span>
         </button>
       </div>
     </div>
 
-    <!-- 상단 탭 네비게이션 (데스크톱/태블릿) -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 pt-1 hidden md:flex gap-2">
-      <button type="button" data-tab="dashboard" class="nav-tab-btn tab-btn-active px-4 py-2 rounded-lg text-xs font-semibold transition">1. 준수율 · 통합 현황</button>
-      <button type="button" data-tab="calibration" class="nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 px-4 py-2 rounded-lg text-xs font-semibold transition">2. 교정 · 적합성 · 중간점검 (325대)</button>
-      <button type="button" data-tab="fixed" class="nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 px-4 py-2 rounded-lg text-xs font-semibold transition">3. 고정자산 · 위치 · 불용 (365대)</button>
-      <button type="button" data-tab="alarmsync" class="nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 px-4 py-2 rounded-lg text-xs font-semibold transition">4. 앱OFF 알람 · 3~4인 암호화 동기화</button>
-    </div>
+    <!-- 모바일·데스크톱 공통 상단 탭 네비게이션 -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 pt-1 grid grid-cols-4 gap-1.5">
+      <button type="button" data-tab="dashboard" class="nav-tab-btn tab-btn-active py-2.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center transition leading-tight">준수율·현황</button>
+      <button type="button" data-tab="calibration" class="nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 py-2.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center transition leading-tight">교정DB(325)</button>
+      <button type="button" data-tab="fixed" class="nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 py-2.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center transition leading-tight">고정자산(365)</button>
+      <button type="button" data-tab="alarmsync" class="nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 py-2.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center transition leading-tight">알람·동기화</button>
+    </nav>
   </header>
-
-  <!-- 모바일 하단 고정 탭 바 -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 text-[11px] font-semibold shadow-lg">
-    <button type="button" data-tab="dashboard" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center text-teal-700 bg-teal-50">
-      <span>준수율·현황</span>
-    </button>
-    <button type="button" data-tab="calibration" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center text-slate-600">
-      <span>교정DB(325)</span>
-    </button>
-    <button type="button" data-tab="fixed" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center text-slate-600">
-      <span>고정자산(365)</span>
-    </button>
-    <button type="button" data-tab="alarmsync" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center text-slate-600">
-      <span>알람·동기화</span>
-    </button>
-  </nav>
 
   <!-- 메인 컨테이너 -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-5">
@@ -253,8 +225,8 @@
       <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">담당자(이승원·김철모·유명한·박정훈) 및 관리주체별 배정·미결재 현황</h3>
-            <p class="text-xs text-slate-500">이승원·김철모 → 굴뚝배출 / 굴뚝시료 / 대기배출 · 유명한·박정훈 → 대기연속(대기환경시료)</p>
+            <h3 class="text-sm font-bold text-slate-900">담당자(이승원·김철모·유명한·강혜연) 및 관리주체별 배정·미결재 현황</h3>
+            <p class="text-xs text-slate-500">이승원·김철모 → 굴뚝배출 / 굴뚝시료 / 대기배출 · 유명한·강혜연 → 대기연속(대기환경시료)</p>
           </div>
           <button type="button" id="btnGoAssignManager" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800">
             담당자 일괄 배정하기 →
@@ -267,23 +239,55 @@
     <!-- ==================== TAB 2: 자산정렬 (교정·적합성·중간점검 325대) ==================== -->
     <section id="tab-calibration" class="hidden space-y-4">
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">자산정렬 DB · 교정 · 적합성검토 · 중간점검 (총 325대)</h2>
-            <p class="text-xs text-slate-500">장비를 클릭하면 원본 23개 열 조회, 담당자·관리주체 지정, 내/외부 적합성 결재 및 소명 입력 팝업이 열립니다.</p>
-          </div>
-          <span id="calFilteredCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">조회: 210대</span>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">QMS 등록장비 관리 Database</h2>
+          <p class="text-xs text-slate-500 mt-0.5">장비를 클릭하면 입력 팝업이 열립니다.</p>
         </div>
 
-        <!-- 상태 필터 칩 -->
-        <div class="flex flex-wrap gap-1.5" id="calFilterChips">
-          <button type="button" data-calfilter="managed" class="cal-chip chip-active text-xs px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 font-medium">실관리 대상 (210)</button>
-          <button type="button" data-calfilter="all325" class="cal-chip text-xs px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 font-medium">전체 원본 DB (325)</button>
-          <button type="button" data-calfilter="conf_pending" class="cal-chip text-xs px-3 py-1.5 rounded-full border border-rose-300 bg-rose-50 text-rose-700 font-medium">적합성 미완료·주간알람</button>
-          <button type="button" data-calfilter="cal_due_soon" class="cal-chip text-xs px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 font-medium">당월·익월 교정 도래</button>
-          <button type="button" data-calfilter="mid_due_soon" class="cal-chip text-xs px-3 py-1.5 rounded-full border border-indigo-300 bg-indigo-50 text-indigo-700 font-medium">당월·익월 중간점검 도래</button>
-          <button type="button" data-calfilter="excused" class="cal-chip text-xs px-3 py-1.5 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 font-medium">소명 완료(정상인정)</button>
-          <button type="button" data-calfilter="excluded" class="cal-chip text-xs px-3 py-1.5 rounded-full border border-slate-300 bg-slate-100 text-slate-600 font-medium">제외 장비 (사용금지·불필요 115)</button>
+        <!-- 균등 분할 상태 요약·필터 박스 그리드 -->
+        <div class="space-y-2" id="calFilterChips">
+          <!-- 1행: QMS 전체 / 제외 장비 / 관리 대상 (가로·세로 동일 크기 3등분) -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="boxAll325" data-calfilter="all325" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-slate-300 bg-white text-slate-800 px-2 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              QMS 전체 (325)
+            </button>
+            <button type="button" id="boxExcluded115" data-calfilter="excluded" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-slate-300 bg-slate-50 text-slate-700 px-2 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              제외 장비 (115)
+            </button>
+            <button type="button" id="boxManaged210" data-calfilter="managed" class="cal-chip chip-active h-14 sm:h-16 w-full rounded-xl border border-teal-600 bg-white text-teal-800 px-2 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              관리 대상 (210)
+            </button>
+          </div>
+
+          <!-- 2행: 당월 교정 대상 장비 / 다음달 교정 대상 장비 (가로·세로 동일 크기 2등분) -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="boxCalCurrMonth" data-calfilter="cal_curr_month" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-amber-300 bg-amber-50/70 text-amber-900 px-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              당월 교정 대상 장비 (0)
+            </button>
+            <button type="button" id="boxCalNextMonth" data-calfilter="cal_next_month" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-amber-300 bg-amber-50/40 text-amber-900 px-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              다음달 교정 대상 장비 (0)
+            </button>
+          </div>
+
+          <!-- 3행: 당월 중간점검 대상 / 다음달 중간점검 대상 (교정 대상 바로 아래, 가로·세로 동일 크기 2등분) -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="boxMidCurrMonth" data-calfilter="mid_curr_month" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-indigo-300 bg-indigo-50/70 text-indigo-900 px-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              당월 중간점검 대상 (0)
+            </button>
+            <button type="button" id="boxMidNextMonth" data-calfilter="mid_next_month" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-indigo-300 bg-indigo-50/40 text-indigo-900 px-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              다음달 중간점검 대상 (0)
+            </button>
+          </div>
+
+          <!-- 4행: 당월 적합성검토 대상 장비 / 소명 완료(정상인정) (가로·세로 동일 크기 2등분) -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="boxConfPending" data-calfilter="conf_pending" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-rose-300 bg-rose-50 text-rose-800 px-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              당월 적합성검토 대상 장비 (24)
+            </button>
+            <button type="button" id="boxExcusedDone" data-calfilter="excused" class="cal-chip h-14 sm:h-16 w-full rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 px-2.5 flex items-center justify-center text-center text-[11px] sm:text-xs font-bold leading-snug shadow-sm transition">
+              소명 완료(정상인정) (0)
+            </button>
+          </div>
         </div>
 
         <!-- 검색 + 담당자/관리주체/월 필터 -->
@@ -295,7 +299,7 @@
             <option value="이승원">이승원</option>
             <option value="김철모">김철모</option>
             <option value="유명한">유명한</option>
-            <option value="박정훈">박정훈</option>
+            <option value="강혜연">강혜연</option>
           </select>
           <select id="calGroupFilter" class="border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white">
             <option value="">관리주체 전체</option>
@@ -319,7 +323,7 @@
               <option value="이승원">이승원</option>
               <option value="김철모">김철모</option>
               <option value="유명한">유명한</option>
-              <option value="박정훈">박정훈</option>
+              <option value="강혜연">강혜연</option>
             </select>
             <select id="bulkGroupSelect" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white">
               <option value="">관리주체 (담당자 선택 시 활성화)</option>
@@ -452,7 +456,7 @@
         <div>
           <h2 class="text-base font-bold text-slate-900">3~4인 종단간 암호화(Zero-Knowledge AES-256-GCM) 실시간 클라우드 & 파일 동기화</h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            이승원·김철모·유명한·박정훈 등 3~4인이 동일한 <strong>부서 공유 암호키</strong>를 설정하면 모든 장비 데이터가 기기 내부에서 AES-256-GCM으로 암호화된 후 전송됩니다. 클라우드 서버가 해킹되어도 암호키 없이는 평문 복호화가 불가능합니다.
+            이승원·김철모·유명한·강혜연 등 3~4인이 동일한 <strong>부서 공유 암호키</strong>를 설정하면 모든 장비 데이터가 기기 내부에서 AES-256-GCM으로 암호화된 후 전송됩니다. 클라우드 서버가 해킹되어도 암호키 없이는 평문 복호화가 불가능합니다.
           </p>
         </div>
 
@@ -572,7 +576,7 @@
                 <option value="이승원">이승원</option>
                 <option value="김철모">김철모</option>
                 <option value="유명한">유명한</option>
-                <option value="박정훈">박정훈</option>
+                <option value="강혜연">강혜연</option>
               </select>
             </div>
             <div>
@@ -786,18 +790,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: 접속 인원(3~4인+) 추가 모달 ==================== -->
-  <div id="addOperatorModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-3 text-xs">
-      <h3 class="text-sm font-bold text-slate-900">공동 수정 작업자 추가 (3~4인 이상 지원)</h3>
-      <p class="text-slate-500">기본 4인(이승원, 김철모, 유명한, 박정훈) 외 추가 공동 관리자가 있다면 이름을 등록하세요.</p>
-      <input id="newOperatorNameInput" type="text" placeholder="추가할 담당자 이름 입력" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" id="btnCancelOperatorModal" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 font-semibold">취소</button>
-        <button type="button" id="btnConfirmOperatorModal" class="px-3.5 py-1.5 rounded-lg bg-teal-700 text-white font-bold">추가</button>
-      </div>
-    </div>
-  </div>
+
 
   <!-- ==================== 휴대폰 OS 푸시 알람 시뮬레이션 토스트 ==================== -->
   <div id="phoneNotifBanner" class="hidden fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 bg-slate-900/95 text-white rounded-2xl p-4 shadow-2xl border border-teal-500/40">
@@ -839,10 +832,21 @@
       if (mgr === "이승원" || mgr === "김철모") {
         return ["굴뚝배출", "굴뚝시료", "대기배출"];
       }
-      if (mgr === "유명한" || mgr === "박정훈") {
+      if (mgr === "유명한" || mgr === "강혜연") {
         return ["대기연속(대기환경시료)"];
       }
       return ["굴뚝배출", "굴뚝시료", "대기배출", "대기연속(대기환경시료)"];
+    }
+
+    // 실시간 당월 / 다음달 YYYY-MM 반환
+    function getCurrentAndNextYm() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const currYm = `${y}-${String(m).padStart(2, "0")}`;
+      const nextDate = new Date(y, m, 1);
+      const nextYm = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
+      return { currYm, nextYm };
     }
 
     // 스토리지 안전 래퍼
@@ -855,8 +859,8 @@
 
     // 전역 앱 상태
     const state = {
-      currentUser: safeGetStorage("env_app_user_v1") || "이승원",
-      operators: ["이승원", "김철모", "유명한", "박정훈"],
+      currentUser: safeGetStorage("env_fb_email") ? safeGetStorage("env_fb_email").split("@")[0] : "관리자",
+      operators: ["이승원", "김철모", "유명한", "강혜연"],
       activeTab: "dashboard",
       calAssets: [],
       fixAssets: [],
@@ -877,13 +881,7 @@
     };
 
     function loadInitialData() {
-      const savedOps = safeGetStorage("env_app_ops_v1");
-      if (savedOps) {
-        try {
-          const parsed = JSON.parse(savedOps);
-          if (Array.isArray(parsed) && parsed.length >= 4) state.operators = parsed;
-        } catch (e) {}
-      }
+      state.operators = ["이승원", "김철모", "유명한", "강혜연"];
 
       const savedCal = safeGetStorage("env_cal_db_v1");
       if (savedCal) {
@@ -1161,15 +1159,7 @@
     // =========================================================================
     // 3. UI 렌더링 (대시보드 / 교정DB / 고정자산DB / 알람·암호화동기화)
     // =========================================================================
-    function renderOperatorsSelect() {
-      const sel = document.getElementById("currentUserSelect");
-      sel.innerHTML = state.operators
-        .map(op => `<option value="${op}" class="text-slate-900" ${op === state.currentUser ? "selected" : ""}>${op}</option>`)
-        .join("");
-    }
-
     function renderAll() {
-      renderOperatorsSelect();
       renderDashboard();
       renderCalibrationTable();
       renderFixedAssetTable();
@@ -1317,7 +1307,7 @@
         { name: "이승원", role: "굴뚝배출·굴뚝시료·대기배출" },
         { name: "김철모", role: "굴뚝배출·굴뚝시료·대기배출" },
         { name: "유명한", role: "대기연속(대기환경시료)" },
-        { name: "박정훈", role: "대기연속(대기환경시료)" },
+        { name: "강혜연", role: "대기연속(대기환경시료)" },
         { name: "", role: "담당자 미배정 실관리 장비" }
       ];
       const grid = document.getElementById("managerSummaryGrid");
@@ -1351,17 +1341,22 @@
           (a.calExcused && a.calExcuseReason.trim() !== "") ||
           (a.confExcused && a.confExcuseReason.trim() !== "")
         )) return false;
-        if (state.calFilter === "cal_due_soon") {
+        const { currYm, nextYm } = getCurrentAndNextYm();
+        if (state.calFilter === "cal_curr_month") {
           const nc = getComputedNextCalDate(a);
-          if (!nc) return false;
-          const ym = formatYmd(nc).substring(0, 7);
-          if (ym !== "2026-12" && ym !== "2027-01" && ym !== "2027-02") return false;
+          if (!nc || formatYmd(nc).substring(0, 7) !== currYm) return false;
         }
-        if (state.calFilter === "mid_due_soon") {
+        if (state.calFilter === "cal_next_month") {
+          const nc = getComputedNextCalDate(a);
+          if (!nc || formatYmd(nc).substring(0, 7) !== nextYm) return false;
+        }
+        if (state.calFilter === "mid_curr_month") {
           const mi = getMidCheckInfo(a);
-          if (!mi.nextDate) return false;
-          const ym = formatYmd(mi.nextDate).substring(0, 7);
-          if (ym !== "2026-12" && ym !== "2027-01" && ym !== "2027-02") return false;
+          if (!mi.nextDate || formatYmd(mi.nextDate).substring(0, 7) !== currYm) return false;
+        }
+        if (state.calFilter === "mid_next_month") {
+          const mi = getMidCheckInfo(a);
+          if (!mi.nextDate || formatYmd(mi.nextDate).substring(0, 7) !== nextYm) return false;
         }
 
         if (state.calMonthFilter) {
@@ -1392,9 +1387,43 @@
     }
 
     function renderCalibrationTable() {
+      const totalCnt = state.calAssets.length;
+      const excludedCnt = state.calAssets.filter(isExcludedAsset).length;
+      const managedCnt = totalCnt - excludedCnt;
+      const { currYm, nextYm } = getCurrentAndNextYm();
+
+      let calCurrCnt = 0, calNextCnt = 0, midCurrCnt = 0, midNextCnt = 0;
+      for (const a of state.calAssets) {
+        const nc = getComputedNextCalDate(a);
+        if (nc) {
+          const ym = formatYmd(nc).substring(0, 7);
+          if (ym === currYm) calCurrCnt++;
+          if (ym === nextYm) calNextCnt++;
+        }
+        const mi = getMidCheckInfo(a);
+        if (mi.nextDate) {
+          const ym = formatYmd(mi.nextDate).substring(0, 7);
+          if (ym === currYm) midCurrCnt++;
+          if (ym === nextYm) midNextCnt++;
+        }
+      }
+      const confPendingCnt = state.calAssets.filter(isWeeklyConformityAlarmTarget).length;
+      const excusedCnt = state.calAssets.filter(a =>
+        (a.calExcused && a.calExcuseReason.trim() !== "") ||
+        (a.confExcused && a.confExcuseReason.trim() !== "")
+      ).length;
+
+      document.getElementById("boxAll325").textContent = `QMS 전체 (${totalCnt})`;
+      document.getElementById("boxExcluded115").textContent = `제외 장비 (${excludedCnt})`;
+      document.getElementById("boxManaged210").textContent = `관리 대상 (${managedCnt})`;
+      document.getElementById("boxCalCurrMonth").textContent = `당월 교정 대상 장비 (${calCurrCnt})`;
+      document.getElementById("boxCalNextMonth").textContent = `다음달 교정 대상 장비 (${calNextCnt})`;
+      document.getElementById("boxMidCurrMonth").textContent = `당월 중간점검 대상 (${midCurrCnt})`;
+      document.getElementById("boxMidNextMonth").textContent = `다음달 중간점검 대상 (${midNextCnt})`;
+      document.getElementById("boxConfPending").textContent = `당월 적합성검토 대상 장비 (${confPendingCnt})`;
+      document.getElementById("boxExcusedDone").textContent = `소명 완료(정상인정) (${excusedCnt})`;
+
       const list = getFilteredCalAssets();
-      const monthTag = state.calMonthFilter ? ` (${state.calMonthFilter} 필터 적용중 · 클릭시 해제 가능)` : "";
-      document.getElementById("calFilteredCountBadge").textContent = `조회: ${list.length}대${monthTag}`;
       document.getElementById("calSelectedCountTxt").textContent = `(${state.selectedCalIds.size}대 선택됨)`;
 
       const tbody = document.getElementById("calTableBody");
@@ -1893,15 +1922,9 @@
       });
       document.querySelectorAll(".nav-tab-btn").forEach(btn => {
         const active = btn.getAttribute("data-tab") === tabName;
-        if (btn.closest("header")) {
-          btn.className = active
-            ? "nav-tab-btn tab-btn-active px-4 py-2 rounded-lg text-xs font-semibold transition"
-            : "nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 px-4 py-2 rounded-lg text-xs font-semibold transition";
-        } else {
-          btn.className = active
-            ? "nav-tab-btn py-2.5 flex flex-col items-center justify-center text-teal-700 bg-teal-50"
-            : "nav-tab-btn py-2.5 flex flex-col items-center justify-center text-slate-600";
-        }
+        btn.className = active
+          ? "nav-tab-btn tab-btn-active py-2.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center transition leading-tight"
+          : "nav-tab-btn bg-slate-800 text-slate-200 hover:bg-slate-700 py-2.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-center transition leading-tight";
       });
     }
 
@@ -1920,30 +1943,7 @@
         btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
       });
 
-      // 접속 담당자 변경 및 +인원 추가
-      document.getElementById("currentUserSelect").addEventListener("change", e => {
-        state.currentUser = e.target.value;
-        persistLocal();
-        showToast(`접속 작업자가 '${state.currentUser}'(으)로 전환되었습니다.`);
-      });
 
-      document.getElementById("btnAddOperator").addEventListener("click", () => {
-        document.getElementById("newOperatorNameInput").value = "";
-        document.getElementById("addOperatorModal").classList.remove("hidden");
-      });
-      document.getElementById("btnCancelOperatorModal").addEventListener("click", () => {
-        document.getElementById("addOperatorModal").classList.add("hidden");
-      });
-      document.getElementById("btnConfirmOperatorModal").addEventListener("click", () => {
-        const name = document.getElementById("newOperatorNameInput").value.trim();
-        if (!name) return;
-        if (!state.operators.includes(name)) state.operators.push(name);
-        state.currentUser = name;
-        persistLocal();
-        renderAll();
-        document.getElementById("addOperatorModal").classList.add("hidden");
-        showToast(`공동 작업자 '${name}' 추가 완료 (총 ${state.operators.length}인 수정 가능)`);
-      });
 
       document.getElementById("btnQuickSyncJump").addEventListener("click", () => switchTab("alarmsync"));
 
@@ -2323,6 +2323,8 @@ ciphertext: ${env.ct.substring(0, 140)}...`;
             throw new Error(data.error?.message || "로그인 실패");
           }
           state.fbIdToken = data.idToken;
+          state.currentUser = email.split("@")[0];
+          persistLocal();
           safeSetStorage("env_fb_pid", document.getElementById("fbProjectIdInput").value.trim());
           safeSetStorage("env_fb_key", apiKey);
           safeSetStorage("env_fb_email", email);
@@ -2537,12 +2539,10 @@ ciphertext: ${env.ct.substring(0, 140)}...`;
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      // Hosted PWA: Service Worker 등록, URL 초대 파라미터 로드, 초기DB JSON 로드, 실제 FCM 푸시 토큰 등록
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {});
       }
 
-      // 팀원 초대 링크 파라미터(공개 설정값만 포함, 비밀번호·암호키 미포함) 자동 반영
       (function loadFromQuery() {
         const p = new URLSearchParams(window.location.search);
         if (p.get("pid")) { document.getElementById("fbProjectIdInput").value = p.get("pid"); safeSetStorage("env_fb_pid", p.get("pid")); }
@@ -2598,7 +2598,6 @@ ciphertext: ${env.ct.substring(0, 140)}...`;
         showToast("팀원 초대용 웹앱 링크가 복사되었습니다! (암호키는 구두/대면으로 별도 전달하세요)");
       });
 
-      // 실제 FCM Web Push 기기 토큰 발급 및 Firestore fcm_devices 컬렉션 등록
       document.getElementById("btnEnableWebPush").addEventListener("click", async () => {
         const pid = document.getElementById("fbProjectIdInput").value.trim();
         const apiKey = document.getElementById("fbApiKeyInput").value.trim();

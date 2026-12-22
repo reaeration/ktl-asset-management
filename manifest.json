@@ -1,7 +1,7 @@
 {
-  "name": "대기환경센터 장비교정·고정자산 알람",
-  "short_name": "장비·자산알람",
-  "description": "자산정렬 325대 교정·적합성·중간점검 알람 및 고정자산 365대 3~4인 암호화 관리 앱",
+  "name": "대기환경센터 자산관리 어플리케이션",
+  "short_name": "QMS 자산관리",
+  "description": "QMS : 325대, 고정자산 : 365대 → 품질인덱스 충족 목표",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
